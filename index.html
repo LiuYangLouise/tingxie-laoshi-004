@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reborn 单词复习</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 基础样式 - 保持与原设计一致 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #F6F1E4;
+            color: #333;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* 波纹背景效果 */
+        .ripple-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(139, 195, 229, 0.15) 0%, rgba(139, 195, 229, 0) 70%);
+            transform: scale(0);
+            animation: ripple-animation 6s infinite;
+            opacity: 0;
+        }
+        
+        @keyframes ripple-animation {
+            0% {
+                transform: scale(0);
+                opacity: 0.8;
+            }
+            50% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* 容器样式 */
+        .container {
+            max-width: 1000px;
+            width: 90%;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, rgba(139, 195, 229, 0.08) 0%, rgba(64, 155, 216, 0.08) 100%);
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(139, 195, 229, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        
+        .title {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #409BD8;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .subtitle {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: #409BD8;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            opacity: 0.9;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(139, 195, 229, 0.15);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        /* 老师功能区 */
+        .teacher-section {
+            margin-bottom: 40px;
+        }
+        
+        .teacher-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-teacher {
+            background-color: #E6642A;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: none;
+        }
+        
+        .btn-teacher:hover {
+            background-color: #d3541f;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230, 100, 42, 0.3);
+        }
+        
+        /* 学生页面区域 */
+        .student-section {
+            margin-top: 30px;
+        }
+        
+        .student-section-box {
+            background-color: rgba(139, 195, 229, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #8BC3E5;
+        }
+        
+        .student-section-title {
+            font-size: 1.2rem;
+            color: #409BD8;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .student-section-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-start;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-open-student {
+            background-color: #409BD8;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: none;
+        }
+        
+        .btn-open-student:hover {
+            background-color: #3281b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(64, 155, 216, 0.3);
+        }
+        
+        /* 导入区域 */
+        .import-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #409BD8;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #E6642A;
+        }
+        
+        .import-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .import-option {
+            background-color: rgba(139, 195, 229, 0.1);
+            border: 2px dashed #8BC3E5;
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .import-option:hover {
+            background-color: rgba(139, 195, 229, 0.2);
+            border-color: #409BD8;
+            transform: translateY(-5px);
+        }
+        
+        .import-icon {
+            font-size: 2.5rem;
+            color: #409BD8;
+            margin-bottom: 15px;
+        }
+        
+        .import-text {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .import-note {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .import-status {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(139, 195, 229, 0.1);
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .import-status-title {
+            font-size: 1.1rem;
+            color: #409BD8;
+            margin-bottom: 5px;
+        }
+        
+        .import-status-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #409BD8;
+        }
+        
+        /* 发音设置 */
+        .pronunciation-settings {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: rgba(139, 195, 229, 0.1);
+            border-radius: 12px;
+        }
+        
+        .pronunciation-label {
+            font-size: 1.1rem;
+            color: #409BD8;
+            font-weight: 500;
+        }
+        
+        .pronunciation-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .pronunciation-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #8BC3E5;
+            background-color: white;
+            color: #409BD8;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pronunciation-btn:hover {
+            background-color: rgba(139, 195, 229, 0.2);
+        }
+        
+        .pronunciation-btn.active {
+            background-color: #409BD8;
+            color: white;
+            border-color: #409BD8;
+        }
+        
+        /* 闪卡区域 */
+        .flashcard-section {
+            margin-bottom: 40px;
+        }
+        
+        .flashcard-container {
+            perspective: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+        }
+        
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+            cursor: pointer;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(139, 195, 229, 0.3);
+        }
+        
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            overflow: hidden;
+        }
+        
+        .flashcard-front {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+            color: #333;
+        }
+        
+        .flashcard-back {
+            background: linear-gradient(135deg, rgba(248, 249, 250, 0.9) 0%, rgba(255, 255, 255, 0.9) 100%);
+            color: #333;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+        }
+        
+        .flashcard-question-mark {
+            font-size: 8rem;
+            font-weight: 900;
+            color: rgba(64, 155, 216, 0.3);
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .flashcard-hint {
+            font-size: 1.5rem;
+            color: #409BD8;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .flashcard-english {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0201D2;
+            margin-bottom: 25px;
+            text-align: center;
+            word-break: break-word;
+        }
+        
+        .flashcard-meaning {
+            font-size: 2rem;
+            color: #E6642A;
+            text-align: center;
+            margin-bottom: 20px;
+            word-break: break-word;
+        }
+        
+        .flashcard-pronunciation {
+            font-size: 1.2rem;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .flashcard-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        /* 进度显示 */
+        .progress-container {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .progress-info {
+            display: inline-flex;
+            gap: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .progress-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .progress-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .progress-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #409BD8;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: rgba(139, 195, 229, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 0 auto;
+            max-width: 600px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #409BD8;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+        
+        /* 按钮样式 */
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 18px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .btn-primary {
+            background-color: #409BD8;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3281b9;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(64, 155, 216, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: #8BC3E5;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #72aed4;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 195, 229, 0.3);
+        }
+        
+        .btn-accent {
+            background-color: #E6642A;
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            background-color: #d3541f;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(230, 100, 42, 0.3);
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 单词列表 */
+        .word-list-section {
+            margin-top: 50px;
+            display: none;
+        }
+        
+        .word-list-title {
+            font-size: 1.8rem;
+            color: #409BD8;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .word-item {
+            padding: 20px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 5px 15px rgba(139, 195, 229, 0.15);
+            border: 1px solid rgba(139, 195, 229, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .word-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(139, 195, 229, 0.25);
+            background-color: rgba(139, 195, 229, 0.1);
+        }
+        
+        .word-english {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0201D2;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+        
+        .word-meaning {
+            font-size: 1.1rem;
+            color: #E6642A;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+        
+        .word-pronunciation-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #409BD8;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .word-pronunciation-btn:hover {
+            color: #3281b9;
+        }
+        
+        /* 反馈消息 */
+        .feedback {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .feedback-success {
+            background-color: rgba(139, 195, 229, 0.2);
+            color: #409BD8;
+            border: 1px solid #8BC3E5;
+        }
+        
+        .feedback-error {
+            background-color: rgba(230, 100, 42, 0.1);
+            color: #E6642A;
+            border: 1px solid #E6642A;
+        }
+        
+        /* 链接显示区域 */
+        .link-display {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: rgba(139, 195, 229, 0.1);
+            border-radius: 12px;
+            border: 2px dashed #8BC3E5;
+            display: none;
+        }
+        
+        .link-title {
+            font-size: 1.2rem;
+            color: #409BD8;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .link-text {
+            font-size: 1rem;
+            color: #333;
+            margin-bottom: 15px;
+            word-break: break-all;
+            padding: 12px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid #8BC3E5;
+        }
+        
+        .short-url-info {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(139, 195, 229, 0.05);
+            border-radius: 8px;
+        }
+        
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(139, 195, 229, 0.3);
+            color: #8BC3E5;
+            font-size: 0.9rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 20px 15px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.5rem;
+                letter-spacing: 3px;
+            }
+            
+            .flashcard-container {
+                height: 300px;
+            }
+            
+            .flashcard-question-mark {
+                font-size: 6rem;
+            }
+            
+            .flashcard-english {
+                font-size: 2.2rem;
+            }
+            
+            .flashcard-meaning {
+                font-size: 1.6rem;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .teacher-buttons {
+                flex-direction: column;
+            }
+            
+            .student-section-actions {
+                flex-direction: column;
+            }
+            
+            .pronunciation-settings {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .word-list {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 25px 15px;
+            }
+            
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+                letter-spacing: 2px;
+            }
+            
+            .flashcard-container {
+                height: 250px;
+            }
+            
+            .flashcard-question-mark {
+                font-size: 4.5rem;
+            }
+            
+            .flashcard-english {
+                font-size: 1.8rem;
+            }
+            
+            .flashcard-meaning {
+                font-size: 1.3rem;
+            }
+            
+            .btn, .btn-teacher, .btn-open-student {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+        
+        /* 学生模式样式 */
+        .student-mode .import-section,
+        .student-mode .teacher-section,
+        .student-mode .student-section,
+        .student-mode .link-display {
+            display: none;
+        }
+        
+        .student-mode .header {
+            padding: 30px 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 波纹背景 -->
+    <div class="ripple-container" id="ripple-container"></div>
+    
+    <div class="container" id="main-container">
+        <!-- 标题区域 -->
+        <header class="header">
+            <h1 class="title">Reborn 单词复习</h1>
+            <p class="subtitle">天天进步，每日新生</p>
+        </header>
+        
+        <!-- 老师功能区 -->
+        <section class="teacher-section card" id="teacher-section">
+            <h2 class="section-title"><i class="fas fa-chalkboard-teacher"></i> 功能区域</h2>
+            <p style="margin-bottom: 20px; color: #666;">在此区域导入词汇、设置发音偏好，并生成练习链接。</p>
+            
+            <div class="teacher-buttons">
+                <button id="export-btn" class="btn-teacher">
+                    <i class="fas fa-download"></i> 导出词汇 (Excel)
+                </button>
+                <button id="generate-link-btn" class="btn-teacher">
+                    <i class="fas fa-link"></i> 生成练习链接
+                </button>
+            </div>
+        </section>
+        
+        <!-- 发音设置 -->
+        <section class="pronunciation-settings card">
+            <div class="pronunciation-label">发音偏好:</div>
+            <div class="pronunciation-options">
+                <button id="pronunciation-uk" class="pronunciation-btn active">
+                    <i class="fas fa-volume-up"></i> 英式发音
+                </button>
+                <button id="pronunciation-us" class="pronunciation-btn">
+                    <i class="fas fa-volume-up"></i> 美式发音
+                </button>
+            </div>
+        </section>
+        
+        <!-- 导入区域 -->
+        <section class="import-section card">
+            <h2 class="section-title"><i class="fas fa-file-import"></i> 导入词汇</h2>
+            <p style="margin-bottom: 20px; color: #666;">导入您的词汇文件，系统将自动提取英文单词/短语和中文含义。支持 TXT、Word 和 Excel 格式。</p>
+            
+            <div class="import-options">
+                <div class="import-option" onclick="document.getElementById('txt-file').click()">
+                    <div class="import-icon"><i class="fas fa-file-alt"></i></div>
+                    <div class="import-text">TXT 文件</div>
+                    <div class="import-note">每行一个单词/短语和含义</div>
+                    <input type="file" id="txt-file" class="file-input" accept=".txt" onchange="handleFileImport(event, 'txt')">
+                </div>
+                
+                <div class="import-option" onclick="document.getElementById('word-file').click()">
+                    <div class="import-icon"><i class="fas fa-file-word"></i></div>
+                    <div class="import-text">Word 文件</div>
+                    <div class="import-note">.doc 或 .docx</div>
+                    <input type="file" id="word-file" class="file-input" accept=".doc,.docx" onchange="handleFileImport(event, 'word')">
+                </div>
+                
+                <div class="import-option" onclick="document.getElementById('excel-file').click()">
+                    <div class="import-icon"><i class="fas fa-file-excel"></i></div>
+                    <div class="import-text">Excel 文件</div>
+                    <div class="import-note">.xls 或 .xlsx</div>
+                    <input type="file" id="excel-file" class="file-input" accept=".xls,.xlsx" onchange="handleFileImport(event, 'excel')">
+                </div>
+            </div>
+            
+            <div id="import-status" style="display: none;">
+                <div class="import-status">
+                    <div class="import-status-title">已导入词汇</div>
+                    <div class="import-status-count" id="word-count">0</div>
+                    <div style="font-size: 0.9rem; color: #666; margin-top: 5px;">个单词/短语</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 闪卡区域 -->
+        <section class="flashcard-section card">
+            <h2 class="section-title"><i class="fas fa-pencil-alt"></i> 闪卡复习</h2>
+            
+            <div class="progress-container">
+                <div class="progress-info">
+                    <div class="progress-info-item">
+                        <span class="progress-label">当前进度</span>
+                        <span class="progress-value" id="current-count">0/0</span>
+                    </div>
+                    <div class="progress-info-item">
+                        <span class="progress-label">发音模式</span>
+                        <span class="progress-value" id="pronunciation-mode">英式</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-front">
+                        <div class="flashcard-question-mark">?</div>
+                        <div class="flashcard-hint">点击卡片查看单词</div>
+                        <div class="flashcard-controls">
+                            <button class="btn btn-secondary" id="pronounce-btn">
+                                <i class="fas fa-volume-up"></i> 发音
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="flashcard-english" id="flashcard-english">准备开始</div>
+                        <div class="flashcard-meaning" id="flashcard-meaning">中文含义</div>
+                        <div class="flashcard-pronunciation" id="flashcard-pronunciation">点击发音按钮听读音</div>
+                        <div class="flashcard-controls">
+                            <button class="btn btn-secondary" id="repeat-pronounce-btn">
+                                <i class="fas fa-redo"></i> 复读
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button id="start-btn" class="btn btn-primary">
+                    <i class="fas fa-play-circle"></i> 开始复习
+                </button>
+                <button id="prev-btn" class="btn btn-secondary" disabled>
+                    <i class="fas fa-arrow-left"></i> 上一个
+                </button>
+                <button id="next-btn" class="btn btn-secondary" disabled>
+                    <i class="fas fa-arrow-right"></i> 下一个
+                </button>
+                <button id="auto-play-btn" class="btn btn-accent">
+                    <i class="fas fa-play"></i> 自动播放
+                </button>
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+        </section>
+        
+        <!-- 链接显示区域 -->
+        <div class="link-display card" id="link-display">
+            <h3 class="link-title"><i class="fas fa-external-link-alt"></i> 练习链接已生成</h3>
+            <p style="color: #666; margin-bottom: 15px;">复制以下链接分享给需要练习的人，打开链接即可开始单词复习：</p>
+            <div class="link-text" id="generated-link"></div>
+            <div class="short-url-info">
+                <i class="fas fa-info-circle"></i> 提示：已使用优化算法缩短链接，适合直接转发分享。
+            </div>
+            <div class="buttons" style="margin-top: 20px;">
+                <button id="copy-link-btn" class="btn btn-primary">
+                    <i class="fas fa-copy"></i> 复制链接
+                </button>
+                <button id="open-link-btn" class="btn btn-accent">
+                    <i class="fas fa-external-link-alt"></i> 打开练习页面
+                </button>
+            </div>
+        </div>
+        
+        <!-- 单词列表区域 -->
+        <div class="word-list-section card" id="word-list-section">
+            <h2 class="word-list-title">词汇列表</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">点击任意单词可发音</p>
+            <div class="word-list" id="word-list">
+                <!-- 单词将在这里动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 学生页面区域 -->
+        <section class="student-section card" id="student-section">
+            <div class="student-section-box">
+                <h3 class="student-section-title"><i class="fas fa-chalkboard"></i> 练习页面</h3>
+                <p style="color: #666; margin-bottom: 15px; font-size: 0.95rem;">点击下方按钮生成练习链接，可用于分享。</p>
+                
+                <div class="student-section-actions">
+                    <button id="create-student-link" class="btn-open-student">
+                        <i class="fas fa-link"></i> 生成练习链接
+                    </button>
+                </div>
+                
+                <div style="margin-top: 15px; font-size: 0.9rem; color: #666;">
+                    <p><i class="fas fa-info-circle"></i> 提示：练习页面将使用当前导入的词汇，并自动开始闪卡复习。</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>Reborn 单词复习 | 天天进步，每日新生</p>
+        </footer>
+    </div>
+
+    <!-- 处理Excel文件的库 -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    
+    <script>
+        // 应用状态
+        const state = {
+            words: [],           // 所有单词/短语对象 [{english: "", meaning: ""}, ...]
+            currentIndex: 0,     // 当前单词索引
+            isActive: false,     // 是否正在复习
+            isAutoPlaying: false,// 是否正在自动播放
+            autoPlayInterval: null, // 自动播放计时器
+            isFlipped: false,    // 卡片是否翻转
+            pronunciationMode: 'uk', // 发音模式：'uk' 或 'us'
+            importedWordsCount: 0, // 导入的单词数量
+            isStudentMode: false // 是否是学生模式
+        };
+        
+        // DOM元素
+        const elements = {
+            startBtn: document.getElementById('start-btn'),
+            prevBtn: document.getElementById('prev-btn'),
+            nextBtn: document.getElementById('next-btn'),
+            autoPlayBtn: document.getElementById('auto-play-btn'),
+            pronounceBtn: document.getElementById('pronounce-btn'),
+            repeatPronounceBtn: document.getElementById('repeat-pronounce-btn'),
+            flashcard: document.getElementById('flashcard'),
+            flashcardEnglish: document.getElementById('flashcard-english'),
+            flashcardMeaning: document.getElementById('flashcard-meaning'),
+            flashcardPronunciation: document.getElementById('flashcard-pronunciation'),
+            currentCount: document.getElementById('current-count'),
+            progressFill: document.getElementById('progress-fill'),
+            pronunciationMode: document.getElementById('pronunciation-mode'),
+            feedback: document.getElementById('feedback'),
+            importStatus: document.getElementById('import-status'),
+            wordCount: document.getElementById('word-count'),
+            wordListSection: document.getElementById('word-list-section'),
+            wordList: document.getElementById('word-list'),
+            exportBtn: document.getElementById('export-btn'),
+            generateLinkBtn: document.getElementById('generate-link-btn'),
+            createStudentLink: document.getElementById('create-student-link'),
+            linkDisplay: document.getElementById('link-display'),
+            generatedLink: document.getElementById('generated-link'),
+            copyLinkBtn: document.getElementById('copy-link-btn'),
+            openLinkBtn: document.getElementById('open-link-btn'),
+            pronunciationUk: document.getElementById('pronunciation-uk'),
+            pronunciationUs: document.getElementById('pronunciation-us')
+        };
+        
+        // 检查URL参数，判断是否是学生模式
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataParam = urlParams.get('data');
+            
+            if (dataParam) {
+                // 学生模式，有数据参数
+                state.isStudentMode = true;
+                document.body.classList.add('student-mode');
+                
+                try {
+                    // 解码Base64数据
+                    const decodedData = atob(dataParam);
+                    const parsedData = JSON.parse(decodedData);
+                    
+                    // 解析数据
+                    state.words = parsedData.w || [];
+                    state.pronunciationMode = parsedData.p || 'uk';
+                    
+                    // 设置发音模式
+                    setPronunciationMode(state.pronunciationMode, true);
+                    
+                    state.importedWordsCount = state.words.length;
+                    
+                    // 开始复习
+                    setTimeout(() => {
+                        startReview();
+                    }, 500);
+                    
+                    // 隐藏反馈
+                    elements.feedback.style.display = 'none';
+                } catch (e) {
+                    console.error('解析数据失败:', e);
+                    showFeedback("加载单词失败，请检查链接是否正确", "error");
+                }
+            }
+        }
+        
+        // 初始化
+        function init() {
+            // 创建波纹背景
+            createRipples();
+            
+            // 检查URL参数
+            checkUrlParams();
+            
+            // 事件监听器
+            elements.startBtn.addEventListener('click', startReview);
+            elements.prevBtn.addEventListener('click', prevWord);
+            elements.nextBtn.addEventListener('click', nextWord);
+            elements.autoPlayBtn.addEventListener('click', toggleAutoPlay);
+            elements.pronounceBtn.addEventListener('click', pronounceCurrentWord);
+            elements.repeatPronounceBtn.addEventListener('click', pronounceCurrentWord);
+            elements.flashcard.addEventListener('click', flipCard);
+            elements.exportBtn.addEventListener('click', exportWords);
+            elements.generateLinkBtn.addEventListener('click', generateStudentLink);
+            elements.createStudentLink.addEventListener('click', generateStudentLink);
+            elements.copyLinkBtn.addEventListener('click', copyLinkToClipboard);
+            elements.openLinkBtn.addEventListener('click', openStudentPage);
+            elements.pronunciationUk.addEventListener('click', () => setPronunciationMode('uk'));
+            elements.pronunciationUs.addEventListener('click', () => setPronunciationMode('us'));
+            
+            // 如果没有在学生模式，显示正常提示
+            if (!state.isStudentMode) {
+                showFeedback("请先导入词汇文件", "info");
+            }
+        }
+        
+        // 创建波纹背景效果
+        function createRipples() {
+            const container = document.getElementById('ripple-container');
+            const colors = ['rgba(139, 195, 229, 0.15)', 'rgba(64, 155, 216, 0.1)', 'rgba(230, 100, 42, 0.05)', 'rgba(2, 1, 210, 0.05)'];
+            
+            // 创建多个波纹
+            for (let i = 0; i < 5; i++) {
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple';
+                
+                // 随机位置和大小
+                const size = Math.random() * 300 + 100;
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const delay = Math.random() * 5;
+                
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${left}%`;
+                ripple.style.top = `${top}%`;
+                ripple.style.background = `radial-gradient(circle, ${color} 0%, rgba(139, 195, 229, 0) 70%)`;
+                ripple.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(ripple);
+            }
+        }
+        
+        // 从文本中提取英文单词/短语和中文含义
+        function extractWordsAndMeanings(text) {
+            const lines = text.split('\n');
+            const words = [];
+            
+            for (const line of lines) {
+                // 移除行首尾空格
+                const trimmedLine = line.trim();
+                
+                // 如果为空行，跳过
+                if (!trimmedLine) continue;
+                
+                // 尝试用不同的分隔符分割英文和中文
+                let english = '';
+                let meaning = '';
+                
+                // 尝试用制表符分割
+                if (trimmedLine.includes('\t')) {
+                    const parts = trimmedLine.split('\t');
+                    english = parts[0] ? parts[0].trim() : '';
+                    meaning = parts[1] ? parts[1].trim() : '';
+                }
+                // 尝试用逗号分割
+                else if (trimmedLine.includes(',')) {
+                    const parts = trimmedLine.split(',');
+                    english = parts[0] ? parts[0].trim() : '';
+                    meaning = parts.slice(1).join(',').trim();
+                }
+                // 尝试用空格分割（英文和中文通常有空格）
+                else {
+                    // 查找英文和中文的分界点
+                    let boundaryIndex = -1;
+                    for (let i = 0; i < trimmedLine.length; i++) {
+                        const charCode = trimmedLine.charCodeAt(i);
+                        // 中文字符的Unicode范围
+                        if (charCode >= 0x4E00 && charCode <= 0x9FFF) {
+                            boundaryIndex = i;
+                            break;
+                        }
+                    }
+                    
+                    if (boundaryIndex > 0) {
+                        english = trimmedLine.substring(0, boundaryIndex).trim();
+                        meaning = trimmedLine.substring(boundaryIndex).trim();
+                    } else {
+                        // 如果没有中文，整行作为英文
+                        english = trimmedLine;
+                        meaning = "";
+                    }
+                }
+                
+                // 确保英文部分不为空
+                if (english && english.length > 0) {
+                    words.push({
+                        english: english,
+                        meaning: meaning
+                    });
+                }
+            }
+            
+            return words;
+        }
+        
+        // 处理文件导入
+        function handleFileImport(event, fileType) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const content = e.target.result;
+                let words = [];
+                
+                try {
+                    switch(fileType) {
+                        case 'txt':
+                            // 对于TXT文件，提取单词和含义
+                            words = extractWordsAndMeanings(content);
+                            break;
+                            
+                        case 'word':
+                            // Word文件也按文本处理
+                            words = extractWordsAndMeanings(content);
+                            break;
+                            
+                        case 'excel':
+                            // 使用SheetJS库解析Excel文件
+                            const workbook = XLSX.read(content, {type: 'binary'});
+                            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                            const data = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
+                            
+                            // 将Excel数据转换为文本行
+                            const excelText = data
+                                .map(row => Array.isArray(row) ? row.join('\t') : String(row))
+                                .join('\n');
+                            
+                            words = extractWordsAndMeanings(excelText);
+                            break;
+                    }
+                    
+                    // 过滤空值
+                    state.words = words.filter(item => item.english && item.english.trim() !== '');
+                    state.importedWordsCount = state.words.length;
+                    
+                    if (state.words.length === 0) {
+                        showFeedback('未找到有效的单词/短语，请检查文件内容', 'error');
+                        return;
+                    }
+                    
+                    // 显示导入状态
+                    elements.importStatus.style.display = 'block';
+                    elements.wordCount.textContent = state.words.length;
+                    
+                    // 显示成功消息
+                    showFeedback(`成功导入 ${state.words.length} 个单词/短语`, 'success');
+                    
+                    // 更新提示
+                    elements.startBtn.disabled = false;
+                    
+                } catch (error) {
+                    console.error('文件解析错误:', error);
+                    showFeedback('文件解析失败，请检查文件格式', 'error');
+                }
+            };
+            
+            // 根据文件类型读取
+            if (fileType === 'excel') {
+                reader.readAsBinaryString(file);
+            } else {
+                reader.readAsText(file);
+            }
+        }
+        
+        // 开始复习
+        function startReview() {
+            if (state.words.length === 0) {
+                showFeedback('请先导入词汇', 'error');
+                return;
+            }
+            
+            // 重置状态
+            state.isActive = true;
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            
+            // 更新卡片状态
+            elements.flashcard.classList.remove('flipped');
+            
+            // 启用控件
+            elements.prevBtn.disabled = false;
+            elements.nextBtn.disabled = false;
+            elements.autoPlayBtn.disabled = false;
+            elements.pronounceBtn.disabled = false;
+            elements.repeatPronounceBtn.disabled = false;
+            
+            // 禁用开始按钮
+            elements.startBtn.disabled = true;
+            elements.startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 复习进行中';
+            
+            // 显示单词列表区域
+            elements.wordListSection.style.display = 'block';
+            
+            // 生成单词列表
+            generateWordList();
+            
+            // 显示第一个单词
+            showCurrentWord();
+            
+            // 自动发音第一个单词
+            setTimeout(() => {
+                pronounceCurrentWord();
+            }, 500);
+        }
+        
+        // 显示当前单词
+        function showCurrentWord() {
+            if (state.words.length === 0 || state.currentIndex < 0 || state.currentIndex >= state.words.length) {
+                return;
+            }
+            
+            // 获取当前单词
+            const currentWord = state.words[state.currentIndex];
+            
+            // 更新卡片显示
+            elements.flashcardEnglish.textContent = currentWord.english;
+            elements.flashcardMeaning.textContent = currentWord.meaning;
+            
+            // 更新进度
+            updateProgress();
+            
+            // 如果卡片是翻转状态，先翻回来
+            if (state.isFlipped) {
+                elements.flashcard.classList.remove('flipped');
+                state.isFlipped = false;
+            }
+            
+            // 高亮当前单词列表项
+            highlightCurrentWordInList();
+        }
+        
+        // 翻转卡片
+        function flipCard() {
+            if (!state.isActive) return;
+            
+            state.isFlipped = !state.isFlipped;
+            elements.flashcard.classList.toggle('flipped');
+        }
+        
+        // 上一个单词
+        function prevWord() {
+            if (!state.isActive || state.currentIndex <= 0) return;
+            
+            state.currentIndex--;
+            showCurrentWord();
+            
+            // 自动发音
+            pronounceCurrentWord();
+        }
+        
+        // 下一个单词
+        function nextWord() {
+            if (!state.isActive || state.currentIndex >= state.words.length - 1) return;
+            
+            state.currentIndex++;
+            showCurrentWord();
+            
+            // 自动发音
+            pronounceCurrentWord();
+        }
+        
+        // 切换自动播放
+        function toggleAutoPlay() {
+            if (!state.isActive) return;
+            
+            state.isAutoPlaying = !state.isAutoPlaying;
+            
+            if (state.isAutoPlaying) {
+                // 开始自动播放
+                elements.autoPlayBtn.innerHTML = '<i class="fas fa-pause"></i> 暂停播放';
+                elements.autoPlayBtn.classList.add('btn-accent');
+                elements.autoPlayBtn.classList.remove('btn-secondary');
+                
+                // 设置自动播放间隔
+                state.autoPlayInterval = setInterval(() => {
+                    if (state.currentIndex < state.words.length - 1) {
+                        nextWord();
+                    } else {
+                        // 到达最后一个单词，停止自动播放
+                        toggleAutoPlay();
+                        showFeedback("已播放完所有单词", "success");
+                    }
+                }, 3000); // 每3秒播放一个单词
+            } else {
+                // 停止自动播放
+                elements.autoPlayBtn.innerHTML = '<i class="fas fa-play"></i> 自动播放';
+                elements.autoPlayBtn.classList.remove('btn-accent');
+                elements.autoPlayBtn.classList.add('btn-secondary');
+                
+                if (state.autoPlayInterval) {
+                    clearInterval(state.autoPlayInterval);
+                    state.autoPlayInterval = null;
+                }
+            }
+        }
+        
+        // 发音当前单词
+        function pronounceCurrentWord() {
+            if (!state.isActive || state.words.length === 0) return;
+            
+            const currentWord = state.words[state.currentIndex];
+            const englishText = currentWord.english;
+            
+            if (!englishText) return;
+            
+            // 使用Web Speech API发音
+            if ('speechSynthesis' in window) {
+                // 停止任何正在进行的发音
+                window.speechSynthesis.cancel();
+                
+                // 创建语音合成对象
+                const utterance = new SpeechSynthesisUtterance(englishText);
+                
+                // 设置语音参数
+                utterance.rate = 0.9; // 语速
+                utterance.pitch = 1;  // 音高
+                utterance.volume = 1; // 音量
+                
+                // 设置发音类型
+                const voices = window.speechSynthesis.getVoices();
+                let selectedVoice = null;
+                
+                if (state.pronunciationMode === 'uk') {
+                    // 查找英式发音
+                    selectedVoice = voices.find(voice => 
+                        voice.lang.startsWith('en-GB') || voice.name.includes('British') || voice.name.includes('UK')
+                    );
+                } else {
+                    // 查找美式发音
+                    selectedVoice = voices.find(voice => 
+                        voice.lang.startsWith('en-US') || voice.name.includes('American') || voice.name.includes('US')
+                    );
+                }
+                
+                // 如果找到指定发音，使用它；否则使用默认发音
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                } else {
+                    // 如果没有找到指定发音，使用第一个英文发音
+                    const englishVoice = voices.find(voice => voice.lang.startsWith('en'));
+                    if (englishVoice) {
+                        utterance.voice = englishVoice;
+                    }
+                }
+                
+                // 发音
+                window.speechSynthesis.speak(utterance);
+                
+                // 更新发音提示
+                elements.flashcardPronunciation.textContent = 
+                    state.pronunciationMode === 'uk' ? "英式发音" : "美式发音";
+            } else {
+                showFeedback("您的浏览器不支持语音合成功能", "error");
+            }
+        }
+        
+        // 设置发音模式
+        function setPronunciationMode(mode, fromUrl = false) {
+            state.pronunciationMode = mode;
+            
+            // 更新按钮状态
+            if (mode === 'uk') {
+                elements.pronunciationUk.classList.add('active');
+                elements.pronunciationUs.classList.remove('active');
+                elements.pronunciationMode.textContent = "英式";
+            } else {
+                elements.pronunciationUk.classList.remove('active');
+                elements.pronunciationUs.classList.add('active');
+                elements.pronunciationMode.textContent = "美式";
+            }
+            
+            // 如果正在复习，重新发音当前单词
+            if (state.isActive && !fromUrl) {
+                pronounceCurrentWord();
+            }
+        }
+        
+        // 更新进度显示
+        function updateProgress() {
+            elements.currentCount.textContent = `${state.currentIndex + 1}/${state.words.length}`;
+            
+            const progressPercent = ((state.currentIndex + 1) / state.words.length) * 100;
+            elements.progressFill.style.width = `${progressPercent}%`;
+        }
+        
+        // 生成单词列表
+        function generateWordList() {
+            elements.wordList.innerHTML = '';
+            
+            state.words.forEach((word, index) => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.dataset.index = index;
+                
+                // 高亮当前单词
+                if (index === state.currentIndex) {
+                    wordItem.style.border = '2px solid #409BD8';
+                    wordItem.style.backgroundColor = 'rgba(64, 155, 216, 0.1)';
+                }
+                
+                wordItem.innerHTML = `
+                    <div class="word-english">${word.english}</div>
+                    <div class="word-meaning">${word.meaning}</div>
+                    <div class="word-pronunciation-btn" onclick="pronounceWordByIndex(${index})">
+                        <i class="fas fa-volume-up"></i> 发音
+                    </div>
+                `;
+                
+                // 点击单词项跳转到该单词
+                wordItem.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.index);
+                    state.currentIndex = idx;
+                    showCurrentWord();
+                    pronounceCurrentWord();
+                });
+                
+                elements.wordList.appendChild(wordItem);
+            });
+        }
+        
+        // 高亮当前单词列表项
+        function highlightCurrentWordInList() {
+            const allWordItems = document.querySelectorAll('.word-item');
+            allWordItems.forEach((item, index) => {
+                if (index === state.currentIndex) {
+                    item.style.border = '2px solid #409BD8';
+                    item.style.backgroundColor = 'rgba(64, 155, 216, 0.1)';
+                } else {
+                    item.style.border = '1px solid rgba(139, 195, 229, 0.3)';
+                    item.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+                }
+            });
+        }
+        
+        // 按索引发音单词
+        function pronounceWordByIndex(index) {
+            if (index < 0 || index >= state.words.length) return;
+            
+            // 停止当前发音
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            
+            // 获取单词
+            const word = state.words[index];
+            const englishText = word.english;
+            
+            if (!englishText) return;
+            
+            // 使用Web Speech API发音
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(englishText);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                // 设置发音类型
+                const voices = window.speechSynthesis.getVoices();
+                let selectedVoice = null;
+                
+                if (state.pronunciationMode === 'uk') {
+                    selectedVoice = voices.find(voice => 
+                        voice.lang.startsWith('en-GB') || voice.name.includes('British') || voice.name.includes('UK')
+                    );
+                } else {
+                    selectedVoice = voices.find(voice => 
+                        voice.lang.startsWith('en-US') || voice.name.includes('American') || voice.name.includes('US')
+                    );
+                }
+                
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                } else {
+                    const englishVoice = voices.find(voice => voice.lang.startsWith('en'));
+                    if (englishVoice) {
+                        utterance.voice = englishVoice;
+                    }
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+            
+            // 阻止事件冒泡，避免触发父元素点击事件
+            if (event) event.stopPropagation();
+        }
+        
+        // 导出单词到Excel
+        function exportWords() {
+            if (state.words.length === 0) {
+                showFeedback('没有可导出的词汇', 'error');
+                return;
+            }
+            
+            try {
+                // 创建数据
+                const data = [
+                    ['英文词汇', '中文含义'],
+                    ...state.words.map(word => [word.english, word.meaning || ""])
+                ];
+                
+                // 创建工作表
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                
+                // 设置列宽
+                const colWidths = [
+                    {wch: 30},  // 英文词汇
+                    {wch: 40}   // 中文含义
+                ];
+                ws['!cols'] = colWidths;
+                
+                // 创建工作簿
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "词汇列表");
+                
+                // 生成文件名
+                const date = new Date();
+                const fileName = `词汇列表_${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}.xlsx`;
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                showFeedback('词汇已导出为Excel文件', 'success');
+            } catch (error) {
+                console.error('导出失败:', error);
+                showFeedback('导出失败，请重试', 'error');
+            }
+        }
+        
+        // 生成学生练习链接 - 使用优化压缩算法
+        function generateStudentLink() {
+            if (state.words.length === 0) {
+                showFeedback('请先导入词汇', 'error');
+                return;
+            }
+            
+            // 创建当前页面URL
+            const currentUrl = window.location.origin + window.location.pathname;
+            
+            try {
+                // 简化数据结构
+                const simplifiedData = {
+                    w: state.words.map(word => ({
+                        e: word.english,  // 使用简写属性名
+                        m: word.meaning
+                    })),
+                    p: state.pronunciationMode  // 发音模式
+                };
+                
+                // 转换为JSON字符串
+                const jsonStr = JSON.stringify(simplifiedData);
+                
+                // 使用Base64编码
+                const base64Data = btoa(jsonStr);
+                
+                // 移除Base64中的特殊字符，使URL更友好
+                const urlSafeData = base64Data
+                    .replace(/\+/g, '-')
+                    .replace(/\//g, '_')
+                    .replace(/=+$/, '');
+                
+                // 创建短链接
+                const studentUrl = `${currentUrl}?data=${urlSafeData}`;
+                
+                // 显示链接
+                elements.generatedLink.textContent = studentUrl;
+                elements.linkDisplay.style.display = 'block';
+                
+                // 显示链接长度信息
+                const linkLength = studentUrl.length;
+                const originalLength = jsonStr.length;
+                const compressionRatio = Math.round((1 - linkLength / (originalLength + currentUrl.length + 6)) * 100);
+                
+                // 滚动到链接区域
+                elements.linkDisplay.scrollIntoView({ behavior: 'smooth' });
+                
+                showFeedback(`练习链接已生成 (${linkLength} 字符，压缩率: ${compressionRatio}%)`, 'success');
+            } catch (error) {
+                console.error('生成链接失败:', error);
+                // 如果压缩失败，使用原始方式
+                generateStudentLinkLegacy();
+            }
+        }
+        
+        // 备用方案：原始方式生成链接
+        function generateStudentLinkLegacy() {
+            const currentUrl = window.location.origin + window.location.pathname;
+            
+            // 准备URL参数
+            const params = new URLSearchParams();
+            params.append('mode', 'review');
+            
+            // 添加单词数据（编码为JSON）
+            const wordsJson = JSON.stringify(state.words);
+            params.append('words', encodeURIComponent(wordsJson));
+            
+            // 添加发音模式
+            params.append('pronunciation', state.pronunciationMode);
+            
+            const studentUrl = `${currentUrl}?${params.toString()}`;
+            
+            // 显示链接
+            elements.generatedLink.textContent = studentUrl;
+            elements.linkDisplay.style.display = 'block';
+            
+            // 滚动到链接区域
+            elements.linkDisplay.scrollIntoView({ behavior: 'smooth' });
+            
+            showFeedback('练习链接已生成 (使用标准格式)', 'success');
+        }
+        
+        // 复制链接到剪贴板
+        function copyLinkToClipboard() {
+            const linkText = elements.generatedLink.textContent;
+            
+            if (!linkText || linkText.trim() === '') {
+                showFeedback('没有可复制的链接', 'error');
+                return;
+            }
+            
+            // 使用Clipboard API复制文本
+            navigator.clipboard.writeText(linkText).then(() => {
+                showFeedback('链接已复制到剪贴板', 'success');
+            }).catch(err => {
+                console.error('复制失败:', err);
+                // 备用方案：使用旧版复制方法
+                copyToClipboardFallback(linkText);
+            });
+        }
+        
+        // 备用复制方案
+        function copyToClipboardFallback(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showFeedback('链接已复制到剪贴板', 'success');
+                } else {
+                    showFeedback('复制失败，请手动复制', 'error');
+                }
+            } catch (err) {
+                console.error('复制失败:', err);
+                showFeedback('复制失败，请手动复制', 'error');
+            }
+            
+            document.body.removeChild(textArea);
+        }
+        
+        // 打开学生练习页面
+        function openStudentPage() {
+            const linkText = elements.generatedLink.textContent;
+            
+            if (!linkText || linkText.trim() === '') {
+                showFeedback('没有可打开的链接', 'error');
+                return;
+            }
+            
+            // 在新窗口打开学生页面
+            window.open(linkText, '_blank', 'width=1000,height=800,scrollbars=yes');
+        }
+        
+        // 显示反馈消息
+        function showFeedback(message, type) {
+            elements.feedback.style.display = 'block';
+            elements.feedback.textContent = message;
+            
+            if (type === 'success') {
+                elements.feedback.className = "feedback feedback-success";
+            } else if (type === 'error') {
+                elements.feedback.className = "feedback feedback-error";
+            } else {
+                elements.feedback.className = "feedback feedback-success";
+            }
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                elements.feedback.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // 为全局函数提供访问
+        window.handleFileImport = handleFileImport;
+        window.pronounceWordByIndex = pronounceWordByIndex;
+    </script>
+</body>
+</html>
